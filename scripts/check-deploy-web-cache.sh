@@ -6,7 +6,7 @@ WF="${CHECK_DEPLOY_WEB_CACHE_FILE:-$ROOT/.github/workflows/deploy-web.yml}"
 
 EXPECTED_CACHE='CACHE="public,max-age=60,must-revalidate"'
 EXPECTED_PKG='PKG_CACHE="public,max-age=31536000,immutable"'
-MIN_S3_COMMANDS=4
+MIN_S3_COMMANDS=5
 
 if [[ ! -f "$WF" ]]; then
   echo "check-deploy-web-cache: missing workflow: $WF" >&2

@@ -2324,6 +2324,47 @@ test("manifest parses, theme matches yellow --fg, and listed icons exist", () =>
   assert.equal(touch.readUInt32BE(20), 180);
 });
 
+/** @param {string} html */
+function* linkElements(html) {
+  let i = 0;
+  while (i < html.length) {
+    const start = html.indexOf("<link", i);
+    if (start === -1) break;
+    const end = html.indexOf(">", start);
+    assert.notEqual(end, -1, "unclosed <link in index.html");
+    const tag = html.slice(start, end + 1);
+    /** @type {Record<string, string>} */
+    const attrs = {};
+    for (const m of tag.matchAll(/\s([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      attrs[m[1]] = m[2] ?? m[3];
+    }
+    yield attrs;
+    i = end + 1;
+  }
+}
+
+/** @param {string} svgText */
+function assertValidFaviconSvg(svgText) {
+  const trimmed = svgText.replace(/^\uFEFF/, "").trim();
+  assert.match(trimmed, /^<svg\b/, "favicon root element must be <svg>");
+  const openEnd = trimmed.indexOf(">");
+  assert.ok(openEnd > 0, "favicon <svg> opening tag");
+  const openTag = trimmed.slice(0, openEnd + 1);
+  assert.match(openTag, /\bviewBox\s*=\s*["'][^"']+["']/, "favicon <svg> needs viewBox");
+}
+
+test("index.html favicon link resolves to a valid SVG under web/", () => {
+  const dir = dirname(fileURLToPath(import.meta.url));
+  const iconLink = [...linkElements(html)].find((attrs) => attrs.rel === "icon");
+  assert.ok(iconLink, "index.html must declare rel=icon");
+  assert.equal(iconLink.type, "image/svg+xml");
+  assert.ok(iconLink.href, "icon link needs href");
+  assert.equal(iconLink.href.includes("/"), false, "icon href must be site-relative");
+  const iconPath = join(dir, iconLink.href);
+  assert.equal(existsSync(iconPath), true, iconLink.href);
+  assertValidFaviconSvg(readFileSync(iconPath, "utf8"));
+});
+
 test("index.html: Fullscreen button in .controls, stage wraps canvas + pad, Esc documented", () => {
   const controls = html.slice(html.indexOf('<div class="controls">'), html.indexOf("</header>"));
   assert.match(controls, /<button id="fullscreenToggle" type="button"[^>]*aria-pressed="false"[^>]*hidden>/);

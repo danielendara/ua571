@@ -150,6 +150,10 @@ jobs:
             --include "build-id.js" \
             --include "style.css" \
             --include "*.png" \
+            --include "favicon.svg" \
+            --cache-control "${CACHE}"
+          aws s3 cp web/favicon.svg "s3://${UA571_S3_BUCKET}/favicon.svg" \
+            --content-type "image/svg+xml" \
             --cache-control "${CACHE}"
           # s3 sync has no .webmanifest MIME mapping and would store it as
           # binary/octet-stream, which breaks installability.
