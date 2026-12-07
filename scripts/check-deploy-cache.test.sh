@@ -68,9 +68,9 @@ mutate wf-oneline-cp -pi '$_ = qq{          aws s3 cp web/index.html "s3://\${UA
 mutate wf-chrome-pkg -pi 's/\$\{CACHE\}/\${PKG_CACHE}/ if m{aws s3 sync web/ "s3://\$\{UA571_S3_BUCKET\}/" \\$} .. /--cache-control/' &&
   expect_fail "chrome sync uses PKG_CACHE" "$tmp/wf-chrome-pkg.yml" || bad=1
 
-# Fewer than four aws s3 commands (manifest cp removed).
+# Fewer than five aws s3 commands (manifest cp removed).
 mutate wf-no-manifest -ni 'print unless m{aws s3 cp web/manifest\.webmanifest} .. /--cache-control "\$\{CACHE\}"/' &&
-  expect_fail "manifest cp deleted (only 3 s3 commands)" "$tmp/wf-no-manifest.yml" || bad=1
+  expect_fail "manifest cp deleted (only 4 s3 commands)" "$tmp/wf-no-manifest.yml" || bad=1
 
 if [[ "$bad" -eq 0 ]]; then
   echo "check-deploy-cache.test: OK (real workflow + 6 negative cases)"
