@@ -65,5 +65,6 @@ git ls-files infra/cdk.context.json   # must print nothing
 - `scripts/build-web.sh` reads the wasm from a relative `target/`, so do not set `CARGO_TARGET_DIR` when running it or verify.
 - The git hooks are opt-in: a fresh clone has no pre-commit secret check until `./scripts/install-git-hooks.sh` runs. Run `./scripts/check-secrets.sh staged` yourself before committing.
 - `scripts/check-docs.sh` fails verify if `AGENTS.md`, `CLAUDE.md`, `docs/`, `scripts/verify.sh` or the verify skill describe CI as unavailable.
+- `scripts/check-deploy-docs.sh` fails verify if `docs/DEPLOYMENT.md` emergency deploy omits a site-root `--include` or `aws s3 cp` target from `.github/workflows/deploy-web.yml` (workflow is source of truth; doc-only comments are allowed).
 - Changes to `infra/lib/web-stack.ts` (CloudFront, IAM, the deploy role) only take effect after the maintainer runs `npx cdk deploy`; the deploy workflow only syncs files.
 

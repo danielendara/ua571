@@ -13,6 +13,8 @@ step 1/8 "secret guard + docs self-check"
 ./scripts/check-secrets.sh tracked
 ./scripts/check-docs.sh
 ./scripts/check-docs.test.sh
+./scripts/check-deploy-docs.sh
+./scripts/check-deploy-docs.test.sh
 ./scripts/check-deploy-web-cache.sh
 ./scripts/check-deploy-cache.test.sh
 
