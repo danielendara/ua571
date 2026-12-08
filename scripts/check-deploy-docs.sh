@@ -8,11 +8,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WF="${CHECK_DEPLOY_DOCS_WORKFLOW:-$ROOT/.github/workflows/deploy-web.yml}"
 DOC="${CHECK_DEPLOY_DOCS_DOC:-$ROOT/docs/DEPLOYMENT.md}"
 
-# Set to 1 to skip include parity checks (negative tests only).
-CHECK_DEPLOY_DOCS_SKIP_INCLUDE="${CHECK_DEPLOY_DOCS_SKIP_INCLUDE:-0}"
-# Set to 0 to keep # comment lines in blocks (negative tests only).
-CHECK_DEPLOY_DOCS_STRIP_COMMENTS="${CHECK_DEPLOY_DOCS_STRIP_COMMENTS:-1}"
-
 if [[ ! -f "$WF" ]]; then
   echo "check-deploy-docs: missing workflow: $WF" >&2
   exit 1
@@ -58,10 +53,8 @@ strip_comment_lines() {
   done
 }
 
-if [[ "$CHECK_DEPLOY_DOCS_STRIP_COMMENTS" == 1 ]]; then
-  sync_block="$(strip_comment_lines <<<"$sync_block")"
-  doc_block="$(strip_comment_lines <<<"$doc_block")"
-fi
+sync_block="$(strip_comment_lines <<<"$sync_block")"
+doc_block="$(strip_comment_lines <<<"$doc_block")"
 
 parse_include_pattern() {
   local line="$1" inc=""
@@ -131,9 +124,6 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     break
   fi
   if [[ "$in_site" -eq 1 ]] && [[ "$line" == *'--include'* ]]; then
-    if [[ "$CHECK_DEPLOY_DOCS_SKIP_INCLUDE" == 1 ]]; then
-      continue
-    fi
     inc="$(parse_include_pattern "$line" || true)"
     if [[ -z "$inc" ]]; then
       echo "check-deploy-docs: could not parse --include in: $line" >&2
