@@ -7,7 +7,7 @@ description: Launch and drive the UA 571-C sentry console (ratatui TUI via tmux;
 
 Surfaces: **TUI** (primary, `ua571` binary), **web** (WASM canvas), **pixel** (minifb desktop window; not drivable headless, skip). No server/DB/auth/seed data: state is in-memory, fresh each launch.
 
-Full gate first: `./scripts/verify.sh` (see AGENTS.md), including `check-deploy-docs.sh` so emergency deploy docs stay aligned with `deploy-web.yml`. This skill is for driving the real app.
+Full gate first: `./scripts/verify.sh` (see AGENTS.md), including `check-deploy-docs.sh` so emergency deploy docs stay aligned with `deploy-web.yml` (commented-out sync/cp lines do not count). This skill is for driving the real app.
 
 Evidence dir (outside the repo; never commit evidence). Default: **`$EVIDENCE=/tmp/ua571-evidence`** — override as needed.
 

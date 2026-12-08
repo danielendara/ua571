@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Parity guard: docs/DEPLOYMENT.md emergency (local) deploy block must list every site-root
 # --include and every non-pkg aws s3 cp target from .github/workflows/deploy-web.yml (Sync to S3).
-# One-way: workflow is source of truth; extra comment-only lines in the doc block are allowed.
+# Comment lines (# as first non-space character) are ignored in both workflow and doc before compare.
 # Usage: CHECK_DEPLOY_DOCS_WORKFLOW=... CHECK_DEPLOY_DOCS_DOC=... ./scripts/check-deploy-docs.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WF="${CHECK_DEPLOY_DOCS_WORKFLOW:-$ROOT/.github/workflows/deploy-web.yml}"
 DOC="${CHECK_DEPLOY_DOCS_DOC:-$ROOT/docs/DEPLOYMENT.md}"
+
+# Set to 1 to skip include parity checks (negative tests only).
+CHECK_DEPLOY_DOCS_SKIP_INCLUDE="${CHECK_DEPLOY_DOCS_SKIP_INCLUDE:-0}"
+# Set to 0 to keep # comment lines in blocks (negative tests only).
+CHECK_DEPLOY_DOCS_STRIP_COMMENTS="${CHECK_DEPLOY_DOCS_STRIP_COMMENTS:-1}"
 
 if [[ ! -f "$WF" ]]; then
   echo "check-deploy-docs: missing workflow: $WF" >&2
@@ -45,26 +50,79 @@ if [[ -z "$doc_block" ]]; then
   exit 1
 fi
 
+strip_comment_lines() {
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    local trimmed="${line#"${line%%[![:space:]]*}"}"
+    [[ "$trimmed" == \#* ]] && continue
+    printf '%s\n' "$line"
+  done
+}
+
+if [[ "$CHECK_DEPLOY_DOCS_STRIP_COMMENTS" == 1 ]]; then
+  sync_block="$(strip_comment_lines <<<"$sync_block")"
+  doc_block="$(strip_comment_lines <<<"$doc_block")"
+fi
+
+parse_include_pattern() {
+  local line="$1" inc=""
+  inc="$(sed -n 's/.*--include "\([^"]*\)".*/\1/p' <<<"$line")"
+  if [[ -n "$inc" ]]; then
+    printf '%s' "$inc"
+    return 0
+  fi
+  inc="$(sed -n "s/.*--include '\\([^']*\\)'.*/\\1/p" <<<"$line")"
+  if [[ -n "$inc" ]]; then
+    printf '%s' "$inc"
+    return 0
+  fi
+  return 1
+}
+
+parse_cp_web_file() {
+  local line="$1" rel=""
+  rel="$(sed -n 's/.*aws s3 cp web\/\([^ "'"'"']*\).*/\1/p' <<<"$line")"
+  if [[ -n "$rel" ]] && [[ "$rel" =~ [A-Za-z0-9] ]]; then
+    printf '%s' "$rel"
+    return 0
+  fi
+  return 1
+}
+
+doc_has_include() {
+  local pattern="$1"
+  grep -Fq -- '--include "'"$pattern"'"' <<<"$doc_block" ||
+    grep -Fq -- "--include '${pattern}'" <<<"$doc_block"
+}
+
+doc_has_cp() {
+  local file="$1"
+  grep -Fq "aws s3 cp web/${file} " <<<"$doc_block" ||
+    grep -Fq "aws s3 cp web/${file}\"" <<<"$doc_block" ||
+    grep -Fq "aws s3 cp web/${file}'" <<<"$doc_block"
+}
+
 fail=0
 
 missing_include() {
   local pattern="$1"
-  if ! grep -Fq -- '--include "'"$pattern"'"' <<<"$doc_block"; then
-    echo "check-deploy-docs: docs/DEPLOYMENT.md local deploy is missing ${pattern}; copy the --include line from deploy-web.yml" >&2
-    fail=1
+  if doc_has_include "$pattern"; then
+    return 0
   fi
+  echo "check-deploy-docs: docs/DEPLOYMENT.md local deploy is missing ${pattern}; copy the --include line from deploy-web.yml" >&2
+  fail=1
 }
 
 missing_cp() {
   local file="$1"
-  if ! grep -Eq "aws s3 cp web/${file}([ \"']|$)" <<<"$doc_block"; then
-    echo "check-deploy-docs: docs/DEPLOYMENT.md local deploy is missing ${file}; copy the cp line from deploy-web.yml" >&2
-    fail=1
+  if doc_has_cp "$file"; then
+    return 0
   fi
+  echo "check-deploy-docs: docs/DEPLOYMENT.md local deploy is missing ${file}; copy the cp line from deploy-web.yml" >&2
+  fail=1
 }
 
 in_site=0
-while IFS= read -r line; do
+while IFS= read -r line || [[ -n "$line" ]]; do
   if [[ "$line" == *'aws s3 sync web/'* ]] && [[ "$line" != *'web/pkg/'* ]]; then
     in_site=1
     continue
@@ -73,19 +131,26 @@ while IFS= read -r line; do
     break
   fi
   if [[ "$in_site" -eq 1 ]] && [[ "$line" == *'--include'* ]]; then
-    inc="$(sed -n 's/.*--include "\([^"]*\)".*/\1/p' <<<"$line")"
-    if [[ -n "$inc" ]]; then
-      missing_include "$inc"
+    if [[ "$CHECK_DEPLOY_DOCS_SKIP_INCLUDE" == 1 ]]; then
+      continue
     fi
+    inc="$(parse_include_pattern "$line" || true)"
+    if [[ -z "$inc" ]]; then
+      echo "check-deploy-docs: could not parse --include in: $line" >&2
+      exit 1
+    fi
+    missing_include "$inc"
   fi
 done <<<"$sync_block"
 
-while IFS= read -r line; do
-  if [[ "$line" =~ aws[[:space:]]+s3[[:space:]]+cp[[:space:]]+web/ ]] && [[ "$line" != *'web/pkg/'* ]]; then
-    rel="$(sed -n 's/.*aws s3 cp web\/\([^ "]*\).*/\1/p' <<<"$line")"
-    if [[ -n "$rel" ]]; then
-      missing_cp "$rel"
+while IFS= read -r line || [[ -n "$line" ]]; do
+  if [[ "$line" == *'aws s3 cp web/'* ]] && [[ "$line" != *'web/pkg/'* ]]; then
+    rel="$(parse_cp_web_file "$line" || true)"
+    if [[ -z "$rel" ]]; then
+      echo "check-deploy-docs: could not parse aws s3 cp in: $line" >&2
+      exit 1
     fi
+    missing_cp "$rel"
   fi
 done <<<"$sync_block"
 
