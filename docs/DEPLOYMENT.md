@@ -127,6 +127,10 @@ aws s3 sync web/ s3://$UA571_S3_BUCKET/ \
   --include "index.html" --include "main.js" --include "prefs.js" \
   --include "sentry-row.js" --include "sentry-row.css" \
   --include "build-id.js" --include "style.css" --include "*.png" \
+  --include "favicon.svg" \
+  --cache-control "${CACHE}"
+aws s3 cp web/favicon.svg s3://$UA571_S3_BUCKET/favicon.svg \
+  --content-type "image/svg+xml" \
   --cache-control "${CACHE}"
 aws s3 cp web/manifest.webmanifest s3://$UA571_S3_BUCKET/manifest.webmanifest \
   --content-type "application/manifest+json" \
