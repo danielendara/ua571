@@ -27,7 +27,7 @@ pub use config::{ConfigLoadError, NativeCli};
 pub use fire::{
     FireTelemetry, CRITICAL_THRESHOLD, DEFAULT_ROUNDS, DEFAULT_TIME_CENTISECS, RM_MAX, TEMP_MAX,
 };
-pub use fire_deny::{fire_with_status, FireDenyReason};
+pub use fire_deny::{fire_with_status, DatalinkStanding, FireDenyReason};
 pub use idle::{idle_runtime, IdleRuntime};
 pub use keys::{apply_command, command_for, Command, OperatorKey};
 pub use log::{EventLog, LogEvent, LogKind};

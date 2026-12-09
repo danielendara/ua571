@@ -4,6 +4,7 @@
 //! One-shot status lines (web `#status`, pixel title) use the returned
 //! `Option<FireDenyReason>`; [`fire_deny_reason`] is for read-only checks.
 
+use crate::sentry::Sentry;
 use crate::state::AppState;
 
 /// Reason a fire attempt produced no round, or the classification to show
@@ -31,6 +32,44 @@ impl FireDenyReason {
             FireDenyReason::LinkDown => "LINK DOWN",
             FireDenyReason::Empty => "EMPTY",
             FireDenyReason::Critical => "CRITICAL",
+        }
+    }
+}
+
+/// Standing datalink copy for chrome that is not tied to a fire attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DatalinkStanding {
+    Offline,
+    LinkDown,
+    LinkOk,
+}
+
+impl DatalinkStanding {
+    pub const fn from_sentry(s: &Sentry) -> Self {
+        if !s.online {
+            Self::Offline
+        } else if !s.link_ok {
+            Self::LinkDown
+        } else {
+            Self::LinkOk
+        }
+    }
+
+    /// Full label shared by pixel canvas, web chrome, and fire-deny hints.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Offline => FireDenyReason::Offline.message(),
+            Self::LinkDown => FireDenyReason::LinkDown.message(),
+            Self::LinkOk => "LINK OK",
+        }
+    }
+
+    /// Compact sentry-bar segment for the TUI (width-limited single line).
+    pub const fn tui_bar_segment(self) -> &'static str {
+        match self {
+            Self::LinkOk => "LINK OK",
+            Self::LinkDown => "LINK DOWN",
+            Self::Offline => "OFFLINE",
         }
     }
 }
@@ -82,6 +121,30 @@ mod tests {
             show_boot: false,
             ..Config::default()
         })
+    }
+
+    #[test]
+    fn datalink_standing_labels_all_three_states() {
+        let mut s = crate::sentry::Sentry::new(1, 500);
+        assert_eq!(DatalinkStanding::from_sentry(&s).label(), "LINK OK");
+        assert_eq!(
+            DatalinkStanding::from_sentry(&s).tui_bar_segment(),
+            "LINK OK"
+        );
+
+        s.link_ok = false;
+        assert_eq!(DatalinkStanding::from_sentry(&s).label(), "LINK DOWN");
+
+        s.online = false;
+        assert_eq!(DatalinkStanding::from_sentry(&s).label(), "OFFLINE");
+        assert_eq!(
+            DatalinkStanding::from_sentry(&s).tui_bar_segment(),
+            "OFFLINE"
+        );
+
+        // Offline wins even if link_ok is still true (stale link flag).
+        s.link_ok = true;
+        assert_eq!(DatalinkStanding::from_sentry(&s).label(), "OFFLINE");
     }
 
     #[test]

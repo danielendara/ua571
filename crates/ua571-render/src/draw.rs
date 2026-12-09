@@ -1,6 +1,6 @@
 //! Scene drawing ported from the GRiD Pascal UA571C layout coordinates.
 
-use ua571_core::{sentry_mark_char, AppState, MenuSection, OptionsState, Screen};
+use ua571_core::{sentry_mark_char, AppState, DatalinkStanding, MenuSection, OptionsState, Screen};
 
 use crate::fb::{Framebuffer, WIDTH};
 
@@ -359,13 +359,7 @@ fn fill_gauge_bottom_up(
 
 fn status_strip_lines(state: &AppState) -> [String; 2] {
     let s = state.active_sentry();
-    let link = if !s.online {
-        "OFFLINE"
-    } else if !s.link_ok {
-        "LINK DOWN"
-    } else {
-        "LINK OK"
-    };
+    let link = DatalinkStanding::from_sentry(s).label();
     let demo = if state.demo.is_active() { " DEMO" } else { "" };
     let status = format!(
         "S{} {}rds {} {} {} {}{}",
