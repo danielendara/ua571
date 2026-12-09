@@ -4,8 +4,8 @@
 
 use ua571_core::sfx::{fire_burst_pcm, FIRE_CYCLIC_HZ};
 use ua571_core::{
-    apply_command, command_for, idle_runtime, AppState, Command, Config, IffStatus, OperatorKey,
-    Screen, SystemMode, Theme, WeaponStatus, MAX_FIRE_SFX_BURST,
+    apply_command, command_for, idle_runtime, AppState, Command, Config, DatalinkStanding,
+    IffStatus, OperatorKey, Screen, SystemMode, Theme, WeaponStatus, MAX_FIRE_SFX_BURST,
 };
 use ua571_render::{render, Framebuffer, HEIGHT, WIDTH};
 use wasm_bindgen::prelude::*;
@@ -505,14 +505,7 @@ fn demo_checkbox_on(state: &AppState) -> bool {
 /// Datalink / unit availability for the chrome live region (canvas already
 /// shows LINK DOWN / OFFLINE; AT-only users need it in `#status` too).
 fn chrome_link_label(state: &AppState) -> &'static str {
-    let s = state.active_sentry();
-    if !s.online {
-        "OFFLINE"
-    } else if !s.link_ok {
-        "LINK DOWN"
-    } else {
-        "LINK OK"
-    }
+    DatalinkStanding::from_sentry(state.active_sentry()).label()
 }
 
 /// HTML chrome status. During POST, DEMO/MANUAL follows the Demo checkbox

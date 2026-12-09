@@ -7,7 +7,7 @@ use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
 use ratatui::Frame;
-use ua571_core::{sentry_mark_char, AppState, Screen};
+use ua571_core::{sentry_mark_char, AppState, DatalinkStanding, Screen};
 
 use crate::theme::ConsoleTheme;
 
@@ -153,10 +153,10 @@ fn draw_sentry_bar(
     let active = state.active_sentry();
     spans.push(Span::styled(
         format!(
-            "│ {} │ {} │ LINK {}",
+            "│ {} │ {} │ {}",
             active.options.system_mode.label(),
             active.options.iff_status.label(),
-            if active.link_ok { "OK" } else { "DOWN" }
+            DatalinkStanding::from_sentry(active).tui_bar_segment(),
         ),
         theme.base(),
     ));
@@ -330,6 +330,39 @@ mod render_tests {
             let start: String = help_text(screen).chars().take(12).collect();
             assert!(out.contains(&start), "{out}");
         }
+    }
+
+    #[test]
+    fn sentry_bar_shows_offline_when_unit_down_even_if_link_ok() {
+        let mut state = AppState::new(Config {
+            show_boot: false,
+            ..Config::default()
+        });
+        state.skip_boot();
+        state.set_screen(Screen::Fire);
+        let sentry = state.active_sentry_mut().unwrap();
+        sentry.online = false;
+        sentry.link_ok = true;
+
+        let theme = ConsoleTheme::from_kind(state.config.theme);
+        let w = 120u16;
+        let h = 24u16;
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        term.draw(|f| draw(f, &state, &theme, None)).unwrap();
+        let out: String = (0..h)
+            .map(|y| {
+                (0..w)
+                    .map(|x| term.backend().buffer()[(x, y)].symbol())
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+
+        assert!(out.contains("OFFLINE"), "expected OFFLINE in bar: {out}");
+        assert!(
+            !out.contains("LINK OK"),
+            "stale link_ok must not show LINK OK: {out}"
+        );
     }
 
     #[test]
