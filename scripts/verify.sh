@@ -13,6 +13,7 @@ step 1/8 "secret guard + docs self-check"
 ./scripts/check-secrets.sh tracked
 ./scripts/check-docs.sh
 ./scripts/check-docs.test.sh
+node --test scripts/pr-body-check.spec.mjs
 ./scripts/check-deploy-docs.sh
 ./scripts/check-deploy-docs.test.sh
 ./scripts/check-deploy-web-cache.sh
