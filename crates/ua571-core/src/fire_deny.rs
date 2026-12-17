@@ -60,7 +60,7 @@ impl DatalinkStanding {
         match self {
             Self::Offline => FireDenyReason::Offline.message(),
             Self::LinkDown => FireDenyReason::LinkDown.message(),
-            Self::LinkOk => "LINK 0K",
+            Self::LinkOk => "LINK OK",
         }
     }
 }
