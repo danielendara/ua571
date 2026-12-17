@@ -151,12 +151,13 @@ fn draw_sentry_bar(
     }
 
     let active = state.active_sentry();
+    let datalink_label = DatalinkStanding::from_sentry(active).label();
     spans.push(Span::styled(
         format!(
             "│ {} │ {} │ {}",
             active.options.system_mode.label(),
             active.options.iff_status.label(),
-            DatalinkStanding::from_sentry(active).label(),
+            datalink_label,
         ),
         theme.base(),
     ));
