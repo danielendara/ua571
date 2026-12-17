@@ -156,7 +156,7 @@ fn draw_sentry_bar(
             "│ {} │ {} │ {}",
             active.options.system_mode.label(),
             active.options.iff_status.label(),
-            DatalinkStanding::from_sentry(active).tui_bar_segment(),
+            DatalinkStanding::from_sentry(active).label(),
         ),
         theme.base(),
     ));

@@ -55,21 +55,12 @@ impl DatalinkStanding {
         }
     }
 
-    /// Full label shared by pixel canvas, web chrome, and fire-deny hints.
+    /// Full label shared by pixel canvas, web chrome, TUI sentry bar, and fire-deny hints.
     pub const fn label(self) -> &'static str {
         match self {
             Self::Offline => FireDenyReason::Offline.message(),
             Self::LinkDown => FireDenyReason::LinkDown.message(),
-            Self::LinkOk => "LINK OK",
-        }
-    }
-
-    /// Compact sentry-bar segment for the TUI (width-limited single line).
-    pub const fn tui_bar_segment(self) -> &'static str {
-        match self {
-            Self::LinkOk => "LINK OK",
-            Self::LinkDown => "LINK DOWN",
-            Self::Offline => "OFFLINE",
+            Self::LinkOk => "LINK 0K",
         }
     }
 }
@@ -127,20 +118,12 @@ mod tests {
     fn datalink_standing_labels_all_three_states() {
         let mut s = crate::sentry::Sentry::new(1, 500);
         assert_eq!(DatalinkStanding::from_sentry(&s).label(), "LINK OK");
-        assert_eq!(
-            DatalinkStanding::from_sentry(&s).tui_bar_segment(),
-            "LINK OK"
-        );
 
         s.link_ok = false;
         assert_eq!(DatalinkStanding::from_sentry(&s).label(), "LINK DOWN");
 
         s.online = false;
         assert_eq!(DatalinkStanding::from_sentry(&s).label(), "OFFLINE");
-        assert_eq!(
-            DatalinkStanding::from_sentry(&s).tui_bar_segment(),
-            "OFFLINE"
-        );
 
         // Offline wins even if link_ok is still true (stale link flag).
         s.link_ok = true;
