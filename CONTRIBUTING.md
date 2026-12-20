@@ -41,6 +41,15 @@ python3 -m http.server 8080 --directory web
 npm --prefix web test
 ```
 
+Optional UI fuzzing (on demand, local only; not part of verify or CI). Needs Chrome or Chromium (set `CHROME` to override the path):
+
+```bash
+npm --prefix web ci
+npm --prefix web run fuzz            # 60s; pass a duration: npm --prefix web run fuzz -- 2m
+```
+
+It builds the wasm bundle, serves `web/` on a free `127.0.0.1` port, and runs [Bombadil](https://github.com/antithesishq/bombadil) with the page properties in `web/fuzz/properties.ts`. Chrome is blocked from every non-loopback host, and traces land in the gitignored `fuzz-out/`.
+
 ## Project layout
 
 | Crate | Role |
