@@ -4,6 +4,10 @@
   "type": "module",
   "description": "Browser chrome for the UA 571-C WASM console",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "fuzz": "node ../scripts/fuzz.mjs"
+  },
+  "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0"
   }
 }

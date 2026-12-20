@@ -54,3 +54,7 @@ agent.config.json
 # OS / editor
 *.orig
 *~
+
+# Local Bombadil fuzz traces (npm --prefix web run fuzz)
+fuzz-out/
+web/node_modules/
