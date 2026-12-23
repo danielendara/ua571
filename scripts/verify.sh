@@ -43,7 +43,7 @@ step 6/8 "wasm build + artifact check"
 step 7/8 "web chrome tests: npm --prefix web test"
 npm --prefix web test
 
-step 8/8 "infra typecheck + CDK tests"
-(cd infra && npm ci --no-audit --no-fund && npx tsc && node --test dist/test/*.test.js)
+step 8/8 "infra typecheck + CDK tests + cdk synth"
+(cd infra && npm ci --no-audit --no-fund && npx tsc && node --test dist/test/*.test.js && npx cdk synth --quiet)
 
 printf '\nVERIFY PASSED\n'

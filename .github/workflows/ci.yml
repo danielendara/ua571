@@ -186,3 +186,7 @@ jobs:
           npm ci --no-audit --no-fund
           npx tsc
           node --test dist/test/*.test.js
+      # Runs the real `cdk.json` app command with no AWS credentials, so a broken
+      # app entrypoint or an offline synth failure fails CI instead of slipping by.
+      - name: CDK synth (no AWS credentials)
+        run: npx cdk synth --quiet
