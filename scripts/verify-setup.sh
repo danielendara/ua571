@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Idempotent install of tools ./scripts/verify.sh expects. Safe to run repeatedly.
-# Usage: ./scripts/verify-setup.sh
+# Installs into ~/.cargo/bin (must be on PATH). Usage: ./scripts/verify-setup.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +16,7 @@ fi
 
 WASM_BINDGEN_WANT="$(wasm_bindgen_version_from_lock)"
 if [[ -z "$WASM_BINDGEN_WANT" ]]; then
-  echo "could not read wasm-bindgen version from Cargo.lock" >&2
+  echo "wasm-bindgen version unreadable from Cargo.lock" >&2
   exit 1
 fi
 
@@ -40,25 +40,21 @@ ensure_wasm32_target() {
 
 ensure_cargo_llvm_cov() {
   if cargo_llvm_cov_installed; then
-    echo "cargo-llvm-cov ${CARGO_LLVM_COV_VERSION}: ok"
+    echo "cargo-llvm-cov: ok"
     return 0
   fi
-  if command -v cargo-llvm-cov >/dev/null 2>&1; then
-    echo "cargo-llvm-cov: wrong version; reinstalling ${CARGO_LLVM_COV_VERSION}..."
-    cargo install cargo-llvm-cov --version "${CARGO_LLVM_COV_VERSION}" --locked --force
-  else
-    echo "cargo-llvm-cov ${CARGO_LLVM_COV_VERSION}: installing..."
-    cargo install cargo-llvm-cov --version "${CARGO_LLVM_COV_VERSION}" --locked
-  fi
+  echo "cargo-llvm-cov: installing..."
+  cargo install cargo-llvm-cov --locked
 }
 
 ensure_wasm_bindgen_cli() {
+  local have
   if wasm_bindgen_cli_installed; then
     echo "wasm-bindgen-cli ${WASM_BINDGEN_WANT}: ok"
     return 0
   fi
-  if command -v wasm-bindgen >/dev/null 2>&1; then
-    echo "wasm-bindgen-cli: wrong version; reinstalling ${WASM_BINDGEN_WANT}..."
+  if have=$(wasm_bindgen_cli_version_token 2>/dev/null); then
+    echo "wasm-bindgen-cli: wrong version (have ${have}, need ${WASM_BINDGEN_WANT}); reinstalling..."
     cargo install wasm-bindgen-cli --version "${WASM_BINDGEN_WANT}" --locked --force
   else
     echo "wasm-bindgen-cli ${WASM_BINDGEN_WANT}: installing..."

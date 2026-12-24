@@ -9,7 +9,7 @@ Surfaces: **TUI** (primary, `ua571` binary), **web** (WASM canvas), **pixel** (m
 
 ## Prerequisites
 
-On a fresh clone, run `./scripts/verify-setup.sh` once (documented in `AGENTS.md`). It installs `llvm-tools-preview`, `wasm32-unknown-unknown`, `cargo-llvm-cov` 0.9.0, and `wasm-bindgen-cli` at the `wasm-bindgen` version from `Cargo.lock` (`scripts/verify-prereqs.sh` / `scripts/verify-setup.sh`).
+On a fresh clone, run `./scripts/verify-setup.sh` once (documented in `AGENTS.md`). Tools land in `~/.cargo/bin` — keep that on `PATH`. Setup installs `llvm-tools-preview`, `wasm32-unknown-unknown`, `cargo-llvm-cov` when missing (no version downgrade), and `wasm-bindgen-cli` at the exact `wasm-bindgen` version from `Cargo.lock` (`scripts/verify-prereqs.sh` / `scripts/verify-setup.sh`).
 
 Full gate: `./scripts/verify.sh` (see `AGENTS.md`), including `check-deploy-docs.sh` so emergency deploy docs stay aligned with `deploy-web.yml` (commented-out sync/cp lines do not count). This skill is for driving the real app.
 
