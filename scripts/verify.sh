@@ -7,6 +7,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=scripts/verify-prereqs.sh
+source "$(dirname "$0")/verify-prereqs.sh"
+check_verify_prerequisites
+
 step() { printf '\n==> [%s] %s\n' "$1" "$2"; }
 
 step 1/8 "secret guard + docs self-check"
@@ -18,6 +22,7 @@ node --test scripts/pr-body-check.spec.mjs
 ./scripts/check-deploy-docs.test.sh
 ./scripts/check-deploy-web-cache.sh
 ./scripts/check-deploy-cache.test.sh
+./scripts/verify-prereqs.test.sh
 
 step 2/8 "lint: cargo fmt --check"
 cargo fmt --all -- --check
@@ -29,10 +34,6 @@ step 4/8 "unit tests: cargo test"
 cargo test --workspace --locked
 
 step 5/8 "coverage gate (>= ${COVERAGE_FAIL_UNDER_LINES:-65}% lines)"
-command -v cargo-llvm-cov >/dev/null || {
-  echo "cargo-llvm-cov missing: cargo install cargo-llvm-cov --locked && rustup component add llvm-tools-preview" >&2
-  exit 1
-}
 cargo llvm-cov --workspace --locked --no-report
 cargo llvm-cov report --fail-under-lines "${COVERAGE_FAIL_UNDER_LINES:-65}"
 
