@@ -7,7 +7,11 @@ description: Launch and drive the UA 571-C sentry console (ratatui TUI via tmux;
 
 Surfaces: **TUI** (primary, `ua571` binary), **web** (WASM canvas), **pixel** (minifb desktop window; not drivable headless, skip). No server/DB/auth/seed data: state is in-memory, fresh each launch.
 
-Full gate first: `./scripts/verify.sh` (see AGENTS.md), including `check-deploy-docs.sh` so emergency deploy docs stay aligned with `deploy-web.yml` (commented-out sync/cp lines do not count). This skill is for driving the real app.
+## Prerequisites
+
+On a fresh clone, run `./scripts/verify-setup.sh` once (documented in `AGENTS.md`). Tools land in `~/.cargo/bin` — keep that on `PATH`. Setup installs `llvm-tools-preview`, `wasm32-unknown-unknown`, `cargo-llvm-cov` when missing (no version downgrade), and `wasm-bindgen-cli` at the exact `wasm-bindgen` version from `Cargo.lock` (`scripts/verify-prereqs.sh` / `scripts/verify-setup.sh`).
+
+Full gate: `./scripts/verify.sh` (see `AGENTS.md`), including `check-deploy-docs.sh` so emergency deploy docs stay aligned with `deploy-web.yml` (commented-out sync/cp lines do not count). This skill is for driving the real app.
 
 Evidence dir (outside the repo; never commit evidence). Default: **`$EVIDENCE=/tmp/ua571-evidence`** — override as needed.
 
