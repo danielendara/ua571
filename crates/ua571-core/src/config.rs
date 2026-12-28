@@ -197,7 +197,7 @@ impl std::error::Error for ConfigLoadError {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
 pub(crate) fn default_config_path() -> Option<std::path::PathBuf> {
     dirs::config_dir().map(|d| d.join("ua571").join("config.toml"))
 }
@@ -208,7 +208,7 @@ pub(crate) fn default_config_path() -> Option<std::path::PathBuf> {
 ///
 /// Returns [`ConfigLoadError::Read`] when the file cannot be read and
 /// [`ConfigLoadError::Parse`] when the contents are not valid TOML for [`Config`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
 pub(crate) fn load_toml_config(path: &std::path::Path) -> Result<Config, ConfigLoadError> {
     let text = std::fs::read_to_string(path).map_err(|source| ConfigLoadError::Read {
         path: path.to_path_buf(),
@@ -227,7 +227,7 @@ pub(crate) fn load_toml_config(path: &std::path::Path) -> Result<Config, ConfigL
 ///
 /// Returns [`ConfigLoadError`] when an explicit or default config path exists but
 /// cannot be read or parsed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
 pub fn load_config_file(cli: &NativeCli) -> Result<Config, ConfigLoadError> {
     Ok(if let Some(path) = &cli.config {
         load_toml_config(path)?
@@ -369,14 +369,14 @@ mod tests {
         );
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     fn load_native_config(cli: &NativeCli) -> Result<Config, ConfigLoadError> {
         let mut config = load_config_file(cli)?;
         apply_cli_overrides(&mut config, cli)?;
         Ok(config.validate())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     #[test]
     fn toml_theme_kept_when_cli_theme_absent() {
         let dir = std::env::temp_dir().join(format!("ua571-cfg-{}", std::process::id()));
@@ -392,7 +392,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     #[test]
     fn cli_theme_overrides_toml() {
         let dir = std::env::temp_dir().join(format!("ua571-cfg-cli-{}", std::process::id()));
@@ -409,7 +409,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     #[test]
     fn cli_flags_apply_without_config_file() {
         let cfg = load_native_config(&NativeCli {
@@ -428,7 +428,7 @@ mod tests {
         assert!(!cfg.sound);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     #[test]
     fn unknown_theme_is_error() {
         let err = load_native_config(&NativeCli {
@@ -439,7 +439,7 @@ mod tests {
         assert!(err.to_string().contains("octarine"));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
     #[test]
     fn missing_toml_is_read_error() {
         let path = std::env::temp_dir().join("ua571-definitely-missing.toml");
