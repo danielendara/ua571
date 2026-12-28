@@ -7,7 +7,7 @@ use crate::options::{
 use crate::state::{AppState, Screen};
 
 /// One step in the demo timeline.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub(crate) enum DemoStep {
     Wait {
         ticks: u32,
@@ -220,7 +220,7 @@ impl DemoPlayer {
                 return (false, true);
             }
 
-            let step = self.steps[self.index].clone();
+            let step = self.steps[self.index];
             self.index += 1;
 
             match step {

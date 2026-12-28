@@ -13,5 +13,5 @@ readme = "../../README.md"
 workspace = true
 
 [dependencies]
-ua571-core = { workspace = true }
+ua571-core = { workspace = true, default-features = true }
 rodio = { version = "0.22.2", default-features = true }

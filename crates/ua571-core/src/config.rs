@@ -115,7 +115,7 @@ impl Default for Config {
             starting_rounds: DEFAULT_ROUNDS,
             show_boot: true,
             demo_on_start: false,
-            log_capacity: 64,
+            log_capacity: crate::log::DEFAULT_LOG_CAPACITY,
             sound: false,
         }
     }
@@ -303,6 +303,14 @@ mod tests {
     #[test]
     fn default_sound_is_muted() {
         assert!(!Config::default().sound);
+    }
+
+    #[test]
+    fn default_log_capacity_matches_log_default() {
+        assert_eq!(
+            Config::default().log_capacity,
+            crate::log::DEFAULT_LOG_CAPACITY
+        );
     }
 
     #[test]
