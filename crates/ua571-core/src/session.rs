@@ -95,6 +95,7 @@ pub struct NativeStartup {
 ///
 /// Returns [`crate::config::ConfigLoadError`] when the config file cannot be read or
 /// parsed, or when a CLI override is invalid (e.g. unknown theme).
+#[cfg(feature = "serde")]
 pub fn load_native_startup(
     cli: &crate::config::NativeCli,
 ) -> Result<NativeStartup, crate::config::ConfigLoadError> {
@@ -390,6 +391,7 @@ mod tests {
         assert_eq!(composed.log_capacity, 8);
     }
 
+    #[cfg(feature = "serde")]
     #[test]
     fn no_save_session_means_no_path_to_write() {
         let startup = load_native_startup(&crate::config::NativeCli {

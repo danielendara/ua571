@@ -18,7 +18,7 @@ workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-ua571-core = { workspace = true }
+ua571-core = { workspace = true, default-features = false }
 ua571-render = { workspace = true }
 wasm-bindgen = { workspace = true }
 wasm-bindgen-futures = { workspace = true }
