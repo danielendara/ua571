@@ -36,11 +36,10 @@ pub use options::{
     TestRoutine, WeaponStatus,
 };
 pub use sentry::{sentry_mark_char, Sentry, SentryBank, SENTRY_COUNT};
+#[cfg(all(not(target_arch = "wasm32"), feature = "serde"))]
+pub use session::load_native_startup;
 #[cfg(not(target_arch = "wasm32"))]
-pub use session::{
-    default_session_path, load_native_startup, load_session, save_session, NativeStartup,
-    SessionPrefs,
-};
+pub use session::{default_session_path, load_session, save_session, NativeStartup, SessionPrefs};
 pub use sfx::{FIRE_CYCLIC_HZ, MAX_FIRE_SFX_BURST};
 pub use state::{AppState, Screen};
 

@@ -2526,7 +2526,7 @@ test("no side doors: prefs are persisted only via syncPrefs()", async () => {
     msg
   );
   const main = readFileSync(join(here, "main.js"), "utf8");
-  assert.doesNotMatch(main, /writeStoredPrefs\(/, msg);
+  assert.doesNotMatch(main, /\bwriteStoredPrefs\b/, msg);
 });
 
 test("syncPrefs seeded from a shared link writes nothing and leaves the URL alone", () => {

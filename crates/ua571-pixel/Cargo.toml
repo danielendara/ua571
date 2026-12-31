@@ -19,7 +19,7 @@ name = "ua571-pixel"
 path = "src/main.rs"
 
 [dependencies]
-ua571-core = { workspace = true }
+ua571-core = { workspace = true, default-features = true }
 ua571-render = { workspace = true }
 ua571-audio = { workspace = true }
 minifb = { workspace = true }
