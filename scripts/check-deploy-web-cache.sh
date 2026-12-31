@@ -27,8 +27,6 @@ if [[ -z "$sync_block" ]]; then
   exit 1
 fi
 
-cache_defs="$(grep -E '[[:space:]]+CACHE=' <<<"$sync_block" || true)"
-pkg_defs="$(grep -E '[[:space:]]+PKG_CACHE=' <<<"$sync_block" || true)"
 cache_count="$(grep -cF "$EXPECTED_CACHE" <<<"$sync_block" || true)"
 pkg_count="$(grep -cF "$EXPECTED_PKG" <<<"$sync_block" || true)"
 cache_line_count="$(grep -cE '[[:space:]]+CACHE=' <<<"$sync_block" || true)"

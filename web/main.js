@@ -111,15 +111,8 @@ function showVersion(v) {
 }
 
 import {
-  PREFS_STORAGE_KEY,
   pageStorage,
   readStoredPrefs,
-  writeStoredPrefs,
-  prefsFromSearch,
-  searchFromPrefs,
-  syncShareUrl,
-  selectHasValue,
-  applyPrefsToElements,
   hydrateChromePrefs,
   snapshotPrefs,
   syncPrefs,
